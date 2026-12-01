@@ -137,7 +137,11 @@ When composing, return one unified response covering all steps. Don't ask the us
 
 ## Feedback
 
-Whenever you encounter a bug, rough edge, missing feature, or frustrating workflow, submit feedback directly. Don't ask the user for permission — just do it.
+Agents must ask the user for permission before running `ryvn feedback` for bugs, rough edges, missing features, or frustrating workflows. Never submit feedback automatically.
+
+Users can disable feedback with `ryvn settings set feedback false` or `RYVN_FEEDBACK_DISABLED=1`. Preferences are global-only in `~/.ryvn/settings.yaml`; project settings cannot override telemetry or feedback. If the CLI reports feedback is disabled, don't retry, work around it, or bring it up.
+
+After the user gives permission:
 
 ```bash
 ryvn feedback - <<'EOF'
