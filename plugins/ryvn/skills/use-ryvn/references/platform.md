@@ -422,3 +422,20 @@ Key defaults for `job` type installations (Helm values):
 | `successfulJobsHistoryLimit` | `3` | |
 | `failedJobsHistoryLimit` | `1` | |
 | `ttlSecondsAfterFinished` | `null` | Set to auto-cleanup finished jobs |
+
+---
+
+## Version ranges
+
+One rule applies to every version range in Ryvn (recalls, release-scoped installation config, blueprint scoped inputs, permission requirements, and service dependency bounds): **a range starts and ends at releases, and a release includes its own prereleases.**
+
+| Range | `2.0.0-rc.1` | `2.0.0` |
+|---|---|---|
+| `<2.0.0` | Out | Out |
+| `>=2.0.0`, `2.0.0`, `<=2.0.0` | In | In |
+| `2.x`, `^2.0.0`, `~2.0.0` | In | In |
+| `1.x` | Out | Out |
+
+- A partial version names a whole line (`2.x` is `>=2.0.0 <3.0.0`).
+- Prerelease versions cannot appear in a range, and `||`, `!=`, and build metadata are not supported.
+- For service dependency `minVersion`/`maxVersion`, omit the field or use `x.x.x` for no dependency bound (`*` is rejected on release creation).
