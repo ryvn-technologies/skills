@@ -51,7 +51,22 @@ ryvn describe service my-api                       # Detailed info including dep
 Label maps merge by key: use `null` for a single label to remove it, or `metadata.labels: null`
 to clear all labels. An empty map leaves labels unchanged and warns.
 `spec.build` is not patchable; use the complete Service document with `ryvn replace -f` instead.
-Run `--rollout-mode` and `--helm-timeout` without patch or dry-run flags.
+Choosing `waitForReadiness` (`helm-chart`, `server`, and `job`; rejected on `terraform` and `pulumi`):
+- Use `helm` when a chart has post-install or post-upgrade hooks that require workloads to be Ready first (Helm `--wait` runs hooks after readiness).
+- Use `afterHelm` for long rollouts or workloads that benefit from asynchronous readiness tracking (survives agent restarts and does not hold a deploy worker; Helm hooks run before workloads are Ready).
+- Precedence is installation, then service, then type default. Rollout-only changes do not create a deployment task.
+
+```yaml
+# Service (spec.rollout.timeout is helm-chart only)
+spec:
+  rollout:
+    waitForReadiness: afterHelm   # helm | afterHelm
+    timeout: 6h30m
+```
+
+CLI shorthand (without `-p`, `--patch-file`, or `--dry-run`):
+`ryvn update service <name> --wait-for-readiness helm|after-helm|default --rollout-timeout 6h30m`
+`ryvn update installation <name> -e <env> --wait-for-readiness helm|after-helm|inherit`
 
 ## Blueprint Management
 
